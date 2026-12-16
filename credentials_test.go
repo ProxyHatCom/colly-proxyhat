@@ -25,8 +25,8 @@ func TestPickSubUser_AutoPickFirstActive(t *testing.T) {
 func TestPickSubUser_SkipsSuspendedAndExhausted(t *testing.T) {
 	list := []apiSubUser{
 		{UUID: "1", ProxyUsername: "susp", ProxyPassword: "p", SuspendedAt: strptr("2026-01-01T00:00:00Z")},
-		{UUID: "2", ProxyUsername: "full", ProxyPassword: "p", TrafficLimit: 100, UsedTraffic: 100},
-		{UUID: "3", ProxyUsername: "good", ProxyPassword: "p", TrafficLimit: 100, UsedTraffic: 10},
+		{UUID: "2", ProxyUsername: "full", ProxyPassword: "p", IsTrafficLimited: true, TrafficLimit: 100, UsedTraffic: 100},
+		{UUID: "3", ProxyUsername: "good", ProxyPassword: "p", IsTrafficLimited: true, TrafficLimit: 100, UsedTraffic: 10},
 	}
 	got, err := pickSubUser(list, "")
 	if err != nil {
@@ -126,5 +126,25 @@ func TestResolveCredentials_APIKeyHTTPError(t *testing.T) {
 
 	if _, err := resolveCredentials(context.Background(), &config{apiKey: "bad", baseURL: srv.URL}); err == nil {
 		t.Fatal("expected error on HTTP 401")
+	}
+}
+
+func TestPickSubUser_LifecycleProvisioningAndLimits(t *testing.T) {
+	list := []apiSubUser{
+		{UUID: "1", ProxyUsername: "prov", ProxyPassword: "p", Provisioning: true},
+		{UUID: "2", ProxyUsername: "deleting", ProxyPassword: "p", LifecycleStatus: "deleting"},
+		{UUID: "3", ProxyUsername: "zero", ProxyPassword: "p", IsTrafficLimited: true, TrafficLimit: 0},
+		{UUID: "4", ProxyUsername: "good", ProxyPassword: "p", LifecycleStatus: "active", UsedTraffic: 500, TrafficLimit: 100},
+	}
+	got, err := pickSubUser(list, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Not limited => TrafficLimit is ignored even when used > limit.
+	if got.ProxyUsername != "good" {
+		t.Fatalf("expected 'good', got %q", got.ProxyUsername)
+	}
+	if _, err := pickSubUser(list[:3], ""); err == nil {
+		t.Fatal("expected error: provisioning, deleting and limited-at-0 are all unusable")
 	}
 }

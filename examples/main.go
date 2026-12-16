@@ -24,7 +24,7 @@ func main() {
 	rotator, err := collyproxyhat.New(
 		collyproxyhat.Country("us"),
 		// collyproxyhat.Region("california"),
-		// collyproxyhat.City("new_york"),
+		// collyproxyhat.City("los_angeles"),
 		// collyproxyhat.Filter("high"),
 		// collyproxyhat.Sticky(),
 	)
