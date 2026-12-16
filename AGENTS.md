@@ -4,7 +4,7 @@ Colly `SetProxyFunc` rotator (`collyproxyhat.New`, `NewContext`, `ProxyFunc()`).
 
 - Install: `go get github.com/ProxyHatCom/colly-proxyhat` (Go >= 1.21). Works with `github.com/gocolly/colly/v2`.
 - Credentials (any one way): `PROXYHAT_API_KEY` (auto-picks an active sub-user, or `PROXYHAT_SUBUSER` to name one) or `PROXYHAT_USERNAME` + `PROXYHAT_PASSWORD` (sub-user gateway login).
-- Gateway: `gate.proxyhat.com` — HTTP `8080`, SOCKS5 `1080` (use `socks5h` so DNS resolves at the gateway).
+- Gateway: `gate.proxyhat.com` — HTTP `8080`, SOCKS5 `1080` (this Go package emits `socks5://`, which already sends the hostname to the gateway).
 - Targeting lives in the proxy username: `-country-xx[-region-r][-city-c][-sid-<hex>-ttl-<dur>][-filter-<tier>]`. Docs: https://docs.proxyhat.com/connecting
 
 ## Traps
