@@ -20,10 +20,10 @@ func TestBuildProxyUsername_Geo(t *testing.T) {
 	got := buildProxyUsername("acme", &config{
 		country: "US",
 		region:  "California",
-		city:    "New York",
+		city:    "Los Angeles",
 		filter:  "high",
 	})
-	want := "acme-country-us-region-california-city-new_york-filter-high"
+	want := "acme-country-us-region-california-city-los_angeles-filter-high"
 	if got != want {
 		t.Fatalf("geo username = %q, want %q", got, want)
 	}
@@ -84,5 +84,20 @@ func TestRandomHex(t *testing.T) {
 	b, _ := randomHex(8)
 	if a == b {
 		t.Fatalf("randomHex produced identical values %q", a)
+	}
+}
+
+func TestValidateTargeting_CityNeedsRegion(t *testing.T) {
+	if err := validateTargeting(&config{country: "us", city: "los_angeles"}); err == nil {
+		t.Fatal("expected an error for a city without a region")
+	}
+	if err := validateTargeting(&config{country: "us", region: "any", city: "los_angeles"}); err == nil {
+		t.Fatal(`expected an error for region "any" + city`)
+	}
+	if err := validateTargeting(&config{country: "us", region: "california", city: "los_angeles"}); err != nil {
+		t.Fatalf("region+city must be valid: %v", err)
+	}
+	if err := validateTargeting(&config{country: "us"}); err != nil {
+		t.Fatalf("no city must be valid: %v", err)
 	}
 }

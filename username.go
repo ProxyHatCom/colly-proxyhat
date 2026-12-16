@@ -44,6 +44,16 @@ func randomHex(n int) (string, error) {
 	return hex.EncodeToString(buf), nil
 }
 
+// validateTargeting rejects targeting the gateway cannot resolve: a city is only
+// valid together with a region (a city on its own is refused upstream).
+func validateTargeting(cfg *config) error {
+	region := strings.ToLower(strings.TrimSpace(cfg.region))
+	if strings.TrimSpace(cfg.city) != "" && (region == "" || region == "any") {
+		return fmt.Errorf("colly-proxyhat: City(%q) requires Region(...) — a city is only valid together with a region (e.g. Region(\"california\"), City(\"los_angeles\"))", cfg.city)
+	}
+	return nil
+}
+
 // buildProxyUsername builds a gateway username from a sub-user's base
 // proxy_username plus targeting tokens, in ProxyHat's fixed order:
 //

@@ -40,7 +40,7 @@ func Region(slug string) Option {
 	return func(c *config) { c.region = slug }
 }
 
-// City pins the exit city slug (e.g. "new_york").
+// City pins the exit city slug (e.g. "los_angeles"; needs a Region).
 func City(slug string) Option {
 	return func(c *config) { c.city = slug }
 }

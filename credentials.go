@@ -33,6 +33,16 @@ type apiSubUser struct {
 	SuspendedAt   *string `json:"suspended_at"`
 	TrafficLimit  int     `json:"traffic_limit"`
 	UsedTraffic   int     `json:"used_traffic"`
+	// IsTrafficLimited says whether TrafficLimit is a real cap. When false the
+	// sub-user is unlimited and TrafficLimit is ignored; when true a limit of 0
+	// means no traffic at all.
+	IsTrafficLimited bool `json:"is_traffic_limited"`
+	// LifecycleStatus is "active", "suspended", "deleting" or "deleted"; only
+	// "active" sub-users authenticate. Empty (older API) counts as active.
+	LifecycleStatus string `json:"lifecycle_status"`
+	// Provisioning is true right after creation while the proxy is registered
+	// upstream; the credentials answer 401 until it flips to false.
+	Provisioning bool `json:"provisioning"`
 }
 
 func env(name string) string {
@@ -100,14 +110,17 @@ func pickSubUser(list []apiSubUser, want string) (*apiSubUser, error) {
 
 	for i := range list {
 		s := &list[i]
-		active := s.SuspendedAt == nil || strings.TrimSpace(*s.SuspendedAt) == ""
-		hasTraffic := s.TrafficLimit == 0 || s.UsedTraffic < s.TrafficLimit
+		active := (s.SuspendedAt == nil || strings.TrimSpace(*s.SuspendedAt) == "") &&
+			(s.LifecycleStatus == "" || s.LifecycleStatus == "active") &&
+			!s.Provisioning
+		// A limit only applies when the sub-user is limited; limited with 0 = no traffic.
+		hasTraffic := !s.IsTrafficLimited || s.UsedTraffic < s.TrafficLimit
 		if active && hasTraffic && s.ProxyUsername != "" && s.ProxyPassword != "" {
 			return s, nil
 		}
 	}
 	return nil, fmt.Errorf(
-		"colly-proxyhat: no usable sub-user found (all suspended or out of traffic). " +
+		"colly-proxyhat: no usable sub-user found (all suspended, still provisioning or out of traffic). " +
 			"Create one, top up, or pass SubUser")
 }
 

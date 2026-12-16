@@ -13,7 +13,7 @@ Route [Colly](https://go-colly.org) crawlers through [ProxyHat](https://proxyhat
 
 ## Why
 
-Crawling at scale from datacenter IPs gets you blocked and rate-limited. This package plugs ProxyHat's residential IPs (50M+ across 148+ countries) into any Colly collector through its first-class `SetProxyFunc` API — a fresh IP per request by default, one pinned IP when you want a session, and geo-targeting encoded straight into the proxy username. No custom transport, no boilerplate.
+Crawling at scale from datacenter IPs gets you blocked and rate-limited. This package plugs ProxyHat's residential IPs (50M+ across 195+ countries) into any Colly collector through its first-class `SetProxyFunc` API — a fresh IP per request by default, one pinned IP when you want a session, and geo-targeting encoded straight into the proxy username. No custom transport, no boilerplate.
 
 ## Install
 
@@ -86,7 +86,7 @@ With an API key, `New` calls the management API (`GET https://api.proxyhat.com/v
 rotator, err := collyproxyhat.New(
 	collyproxyhat.Country("us"),          // ISO code; omit for no country constraint
 	collyproxyhat.Region("california"),   // state/region slug
-	collyproxyhat.City("new_york"),       // city slug
+	collyproxyhat.City("los_angeles"),    // city slug (needs Region)
 	collyproxyhat.Filter("high"),         // AI IP-quality tier
 	collyproxyhat.WithSOCKS5(),           // or WithProtocol(collyproxyhat.HTTP), the default
 )
@@ -104,6 +104,10 @@ rotator, _ := collyproxyhat.New(collyproxyhat.Country("gb"), collyproxyhat.Stick
 
 Want several concurrent sticky identities? Build several rotators — each mints its own session id and its own pinned IP — and route collectors accordingly.
 
+## Parallel use
+
+One session id per worker. `Sticky()` mints one session id per rotator, and a single sticky session id saturates at roughly 4-5 parallel tunnels (the gateway then refuses connections). Build one rotator per worker/collector if you run more than that in parallel, or stay rotating (the default) — the right choice for scraping and search at volume.
+
 ## How it works
 
 ProxyHat exposes a single gateway (`gate.proxyhat.com`, `8080` HTTP / `1080` SOCKS5). All targeting is encoded into the proxy **username** using ProxyHat's grammar:
@@ -113,6 +117,11 @@ ProxyHat exposes a single gateway (`gate.proxyhat.com`, `8080` HTTP / `1080` SOC
 ```
 
 `New` resolves your sub-user credentials, mints a sticky session id if requested, and builds a `*url.URL` like `http://<user>-country-us:<pass>@gate.proxyhat.com:8080` **once**. `ProxyFunc()` returns that URL for every request — the userinfo is picked up by Go's HTTP transport as `Proxy-Authorization`. A rotating username carries no `sid`, so the gateway rotates the exit IP per connection; a sticky username carries a fixed `sid`, so the IP stays pinned.
+
+## More
+
+- Connection grammar and gateway reference: <https://docs.proxyhat.com/connecting>
+- Agent-oriented notes for this package: [AGENTS.md](./AGENTS.md)
 
 ## License
 
