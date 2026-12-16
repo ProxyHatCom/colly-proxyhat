@@ -55,6 +55,10 @@ func NewContext(ctx context.Context, opts ...Option) (*Rotator, error) {
 		opt(cfg)
 	}
 
+	if err := validateTargeting(cfg); err != nil {
+		return nil, err
+	}
+
 	creds, err := resolveCredentials(ctx, cfg)
 	if err != nil {
 		return nil, err
