@@ -13,7 +13,7 @@ Route [Colly](https://go-colly.org) crawlers through [ProxyHat](https://proxyhat
 
 ## Why
 
-Crawling at scale from datacenter IPs gets you blocked and rate-limited. This package plugs ProxyHat's residential IPs (50M+ across 195+ countries) into any Colly collector through its first-class `SetProxyFunc` API — a fresh IP per request by default, one pinned IP when you want a session, and geo-targeting encoded straight into the proxy username. No custom transport, no boilerplate.
+Crawling at scale from datacenter IPs gets you blocked and rate-limited. This package plugs ProxyHat's residential IPs (50M+ across 150+ countries) into any Colly collector through its first-class `SetProxyFunc` API — a fresh IP per request by default, one pinned IP when you want a session, and geo-targeting encoded straight into the proxy username. No custom transport, no boilerplate.
 
 ## Install
 
